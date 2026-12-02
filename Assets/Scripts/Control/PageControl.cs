@@ -5,7 +5,6 @@ using UnityEngine.SceneManagement;
 public enum Page{StartMenu,LevelChoice,Main,Debug,End,WeaponChoice}
 
 public class PageControl : MonoBehaviour{
-
     //Debug、StartMenu、LevelChoice
     [SerializeField] private TMP_InputField BossHpInput;
     [SerializeField] private TMP_InputField PlayerHpInput;
@@ -14,7 +13,6 @@ public class PageControl : MonoBehaviour{
     [SerializeField] private TMP_Dropdown WeaponChoice;
     [SerializeField] private RectTransform StartMenufunctionArea;
     private Page currentPage;
-    private WeaponKind[] weaponKinds = (WeaponKind[])System.Enum.GetValues(typeof(WeaponKind));
     private Difficulty selectedDifficulty;
     private WeaponKind selectedWeapon;
 
@@ -23,6 +21,8 @@ public class PageControl : MonoBehaviour{
     [SerializeField] private GameObject AffectedNumberArea;
     [SerializeField] private TMP_Text Title;
     private AudioSource audioSource;
+
+
 
     void Awake(){
         string SceneName=SceneManager.GetActiveScene().name;
@@ -50,16 +50,18 @@ public class PageControl : MonoBehaviour{
             InitLevelChoiceDropDown();
             InitWeaponChoiceDropDown();
         }
+
+
     }
+    
+    //借用生命周期函数实现游戏结束时进入结束界面
     void Start(){
-        if(!(currentPage==Page.End))return;
-        EnterEndScene();
+        if(currentPage==Page.End)EnterEndScene();
     }
     public void StartGame(){//开始、调试和武器选择界面独有
         switch (currentPage) {
             case Page.StartMenu:SceneManager.LoadScene("LevelChoice");break;
             case Page.WeaponChoice:
-                //BaseInfo.weaponKind=selectedWeapon;//暂未实现武器选择
                 SceneManager.LoadScene("Main");
                 break;
             case Page.Debug:
@@ -85,18 +87,18 @@ public class PageControl : MonoBehaviour{
         BaseInfo.level=level;
         BaseInfo.difficulty=selectedDifficulty;
         BaseInfo.affected=0;
-
+        //进入武器选择界面
         SceneManager.LoadScene("WeaponChoice");
     }
     public void Retry(){//End专属
         BaseInfo.affected=0;
         SceneManager.LoadScene("Main");
     }
-    public void Return(){//Debug、End
-    #if UNITY_EDITOR
-        if(BaseInfo.isDebug)SceneManager.LoadScene("Debug");
+    public void Return(){//Debug、End、WeaponChocie
+    #if UNITY_EDITOR//调试专属
+        if(BaseInfo.isDebug){SceneManager.LoadScene("Debug");return;}
     #endif
-        else SceneManager.LoadScene("StartMenu");
+        SceneManager.LoadScene("StartMenu");return;
     }
 
     public void ExitGame(){//退出游戏
@@ -119,6 +121,7 @@ public class PageControl : MonoBehaviour{
         Title.text=isWin?"You Win!":"You Lose!";
     }
     public void EnterWeaponChoiceScene() {SceneManager.LoadScene("WeaponChoice");}
+    
     //初始化难度选择
     private void InitDifficultyChoiceDropDown(){
         DifficultyChoice.ClearOptions();
@@ -129,10 +132,10 @@ public class PageControl : MonoBehaviour{
         //DifficultyChoice.options[DifficultyChoice.value].text = DifficultyData.ConvertToString(BaseInfo.difficulty);
         DifficultyChoice.RefreshShownValue();
     }
-    //初始化武器选择
+    //初始化Debug界面武器选择
     private void InitWeaponChoiceDropDown(){
         WeaponChoice.ClearOptions();
-        foreach (var item in weaponKinds) {
+        foreach (var item in WeaponInfoData.weaponInfoData.Keys) {
             WeaponChoice.options.Add(new TMP_Dropdown.OptionData(WeaponKindData.ConvertToString(item)));
         }
         WeaponChoice.RefreshShownValue();

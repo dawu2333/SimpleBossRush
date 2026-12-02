@@ -1,17 +1,23 @@
 using UnityEngine;
-public static class InitInstanceData{//代码形式存储玩家和Boss的攻击形式
+public static class InitInstanceData{//代码形式存储玩家和Boss攻击弹体的属性
 
     private readonly static Color[] colors={Color.red,Color.blue,Color.cyan,Color.black,Color.green,Color.yellow};
-    public static BulletConfig PlayerBulletConfig(int i){
-        switch (i){
-            //Common
-            case 1:return new BulletConfig(BulletBehavior.NormalBullet,1,50f,ObstacleMode.None,1f,Color.white,BulletShape.Rect);
-            //Heavy
-            case 2:return new BulletConfig(BulletBehavior.NormalBullet,2,10,ObstacleMode.Persistent,10f,Color.red,BulletShape.Round);
-            //Scatter
-            case 3:return new BulletConfig(BulletBehavior.NormalBullet,1,30,ObstacleMode.None,1.4f,Color.blue,BulletShape.Round);
-            //默认
+    public static BulletConfig PlayerBulletConfig(WeaponKind kind){
+        switch (kind){
+            case WeaponKind.Common:return new BulletConfig(BulletBehavior.NormalBullet,1,50f,ObstacleMode.None,1f,Color.white,BulletShape.Rect);
+            case WeaponKind.Rapid:return new BulletConfig(BulletBehavior.NormalBullet,.3f,18,ObstacleMode.None,.8f,Color.cyan,BulletShape.Round);
+            case WeaponKind.Heavy:return new BulletConfig(BulletBehavior.NormalBullet,2,10,ObstacleMode.Persistent,10f,Color.red,BulletShape.Round);
+            case WeaponKind.Scatter:return new BulletConfig(BulletBehavior.NormalBullet,1,30,ObstacleMode.None,1.4f,Color.blue,BulletShape.Round);
             default:return new BulletConfig(BulletBehavior.NormalBullet,1,50f,ObstacleMode.None,1f,Color.white,BulletShape.Rect);
+        }
+    }
+
+    public static LaserConfig PlayerLaserConfig(WeaponKind kind){
+        //目前没有区别，待后续扩展
+        switch (kind){
+            case WeaponKind.Laser:return new LaserConfig(LaserType.NormalLaser,10,1f,0);
+            
+            default:return new LaserConfig(LaserType.NormalLaser,10,1f,0);
         }
     }
     public static BulletConfig BossBulletConfig(int i){

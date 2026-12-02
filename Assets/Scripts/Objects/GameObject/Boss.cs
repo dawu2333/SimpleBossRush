@@ -75,7 +75,6 @@ public class Boss : EntityBase{
         tempSpeed=speed;
         interval=1f;
         moveTimer=0;
-        audioSource.volume=0.2f;//音量20%
         moveDir = Random.Range(1, 9);
         currentAttack=GetNewAttack();
     }
@@ -146,9 +145,7 @@ public class Boss : EntityBase{
         AttackDef def;
         current_time += Time.deltaTime;
         if (current_time >= interval && attackCount < maxAttackCount) {//累加时间>间隔且攻击次数<最大攻击次数时，攻击
-            def=difficulty!=Difficulty.Extreme?
-                BossAttackChoice(currentAttack):
-                RandomAttack(currentAttack);
+            def=difficulty!=Difficulty.Extreme?BossAttackChoice(currentAttack):RandomAttack(currentAttack);
             if(def.Sound != null) audioSource.PlayOneShot(def.Sound);
             interval=def.IsLaser?def.Interval:def.Interval*frequency;//是激光就不*频率加快攻击
             if(def.MaxShots > 0) maxAttackCount = def.MaxShots;

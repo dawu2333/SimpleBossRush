@@ -78,3 +78,4 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+/20[0-9][0-9][0-1][0-9][0-3][0-9]-*/

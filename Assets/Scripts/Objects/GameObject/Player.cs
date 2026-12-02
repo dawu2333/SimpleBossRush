@@ -3,13 +3,15 @@ using UnityEngine;
 using System.Linq;
 using System.Collections;
 public class Player : EntityBase{
-    [SerializeField] private float attack_time;//攻击间隔
+    private float attack_time;//攻击间隔
+    private AudioSource audioSource;//播放元
     private float current_time;//冷却时间
     private readonly float boundX = 17.5f,boundY = 9.5f;
     private Camera mainCamera;
     public override Faction EntityFaction => Faction.Player;
     void Awake() {
         mainCamera=Camera.main;
+        audioSource=GetComponent<AudioSource>();
         RigidBodyNeverSleep();
     }
     void Start(){
@@ -23,35 +25,37 @@ public class Player : EntityBase{
     }
     
     void InitiateData(){
-        //初始化基础数值
+        //保底基础数值
         if(speed==0)speed=10;
-        if(attack_time==0)attack_time=0.2f;
+        attack_time=0.5f;
+        current_time=attack_time;
         
         //关卡/难度/颜色
         level=BaseInfo.level;
         difficulty=BaseInfo.difficulty;
         var lv = LevelData.levels[level];
         originColor=GetComponent<SpriteRenderer>().color;
+        
 
         //血量/攻速/大小
         hp = BaseInfo.isDebug?BaseInfo.playerHP:lv.playerHP;
         MaxHP=hp;
-        attack_time/=lv.playerAttackCoef;
+        attack_time=PlayerAttackData.GetPlayerAttacks(BaseInfo.weaponKind).Interval/lv.playerAttackCoef;//玩家攻速
         float scale=lv.playerScale;
-        if(DifficultyData.highDifficulties.Contains(difficulty))scale*=0.8f;
+        if(DifficultyData.highDifficulties.Contains(difficulty))scale*=0.8f;//是高难难度的话本体大小*0.8
         transform.localScale=new Vector3(scale,scale,1);
     }
 
     
     //受击相关
     void OnTriggerEnter2D(Collider2D collision) {
-        if(collision.tag=="Boss"){Kill();return;}//碰到Boss直接死
+        if(collision.TryGetComponent<Boss>(out _)){Kill();return;}//碰到Boss直接死
         if(TryGetDamage(collision,out float damage,out DamageKind kind)&&kind==DamageKind.Instant){
             UpdateHp(damage,true);
         }
     }
     void OnTriggerStay2D(Collider2D collision){
-        if(collision.tag=="Boss"){Kill();return;}
+        if(collision.TryGetComponent<Boss>(out _)){Kill();return;}
         if(TryGetDamage(collision,out float damage,out DamageKind kind)&&kind==DamageKind.Continuous){
             UpdateHp(damage*Time.deltaTime,false);
         }
@@ -101,12 +105,20 @@ public class Player : EntityBase{
     }
     //射击
     void Shoot(){
-        switch (BaseInfo.weaponKind) {
-            case WeaponKind.Common:SingleBulletAttack(InitInstanceData.PlayerBulletConfig(1));break;
-            case WeaponKind.Heavy:SingleBulletAttack(InitInstanceData.PlayerBulletConfig(2));break;
-            case WeaponKind.Scatter:ScatterBulletAttack(InitInstanceData.PlayerBulletConfig(3),8,7.5f,0);break;
-            case WeaponKind.Laser:LaserAttack(InitInstanceData.BossLaserConfig(2),.4f,1,10,5f);break;//借用，目前有很大问题
-            default:SingleBulletAttack(InitInstanceData.PlayerBulletConfig(1));break;//默认为普通子弹
+        var def = PlayerAttackData.GetPlayerAttacks(BaseInfo.weaponKind);
+        if(def.Sound!=null) audioSource.PlayOneShot(def.Sound);
+        switch (def.AttackType) {
+            case PlayerAttackType.Single:
+                SingleBulletAttack((BulletConfig)def.AttackConfig);
+                break;
+            case PlayerAttackType.Spread:
+                ScatterBulletAttack((BulletConfig)def.AttackConfig,def.BulletCount,def.SpreadAngle,def.BaseAngle);
+                break;
+            case PlayerAttackType.Laser:
+                LaserAttack((LaserConfig)def.AttackConfig,def.Duration,def.BulletCount,def.SpreadAngle,def.BaseAngle);
+                break;
+            default://默认打子弹
+            SingleBulletAttack((BulletConfig)def.AttackConfig);break;
         }
     }
 

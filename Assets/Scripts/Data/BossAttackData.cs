@@ -1,20 +1,20 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-public readonly struct AttackDef { 
+public readonly struct AttackDef { //Boss武器的实际数值数据存储
     private readonly int maxShots; 
     private readonly float interval;
-    private readonly bool isLaser;
     private readonly AudioClip audioClip; 
+    private readonly bool isLaser;
     public readonly int MaxShots=>maxShots;
     public readonly float Interval=>interval;
-    public readonly bool IsLaser=>isLaser;
     public readonly AudioClip Sound=>audioClip;
-    public AttackDef(int maxShots,float interval,bool isLaser=false,AudioClip sound=null) {//条件sound默认为Null,由钩子调用
+    public readonly bool IsLaser=>isLaser;
+    public AttackDef(int maxShots,float interval,AudioClip sound=null,bool isLaser=false) {//条件sound默认为Null,由钩子调用
         this.maxShots=maxShots;
         this.interval=interval;
-        this.isLaser=isLaser;
         audioClip=sound;
+        this.isLaser=isLaser;
     }
 }
 
@@ -43,7 +43,7 @@ public static class BossAttackData {//Boss各攻击方式的开火次数及间�
          {"singleLaserAttack2",Resources.Load<AudioClip>("AudioClip/railgunShot1")}
     };
 
-    private static Dictionary<int,AttackDef> bossAttacks =new Dictionary<int, AttackDef>(){
+    private readonly static Dictionary<int,AttackDef> bossAttacks =new Dictionary<int, AttackDef>(){
         {1,new AttackDef(10,.1f,bossBulletAttackAudios.GetValueOrDefault("singleBulletAttack1"))},
         {2,new AttackDef(0,.5f,bossBulletAttackAudios.GetValueOrDefault("singleBulletAttack2"))},
         {3,new AttackDef(0,2f,bossBulletAttackAudios.GetValueOrDefault("singleBulletAttack3"))},
@@ -51,13 +51,13 @@ public static class BossAttackData {//Boss各攻击方式的开火次数及间�
         {5,new AttackDef(0,3f,bossBulletAttackAudios.GetValueOrDefault("scatterBulletAttack2"))},
         {6,new AttackDef(50,.1f,bossBulletAttackAudios.GetValueOrDefault("singleBulletAttack6"))},
         {7,new AttackDef(1,6)},//协程均为一轮，不然弹幕密度会失控
-        {8,new AttackDef(0,1,true,bossLaserAttackAudios.GetValueOrDefault("singleLaserAttack1"))},
-        {9,new AttackDef(20,.15f,true,bossLaserAttackAudios.GetValueOrDefault("singleLaserAttack2"))},
-        {10,new AttackDef(1,2f,true)}};//同上
+        {8,new AttackDef(0,1,bossLaserAttackAudios.GetValueOrDefault("singleLaserAttack1"),true)},
+        {9,new AttackDef(20,.15f,bossLaserAttackAudios.GetValueOrDefault("singleLaserAttack2"),true)},
+        {10,new AttackDef(1,2f,bossLaserAttackAudios.GetValueOrDefault("singleLaserAttack2"),true)}};//同上
 
     //预缓存
-    private static List<AudioClip> bulletAudioClips=bossBulletAttackAudios.Values.ToList();
-    private static List<AudioClip> laserAudioClips=bossLaserAttackAudios.Values.ToList();
+    private static readonly List<AudioClip> bulletAudioClips=bossBulletAttackAudios.Values.ToList();
+    private static readonly List<AudioClip> laserAudioClips=bossLaserAttackAudios.Values.ToList();
 
     //获取一般攻击
     public static AttackDef GetBossAttacks(int i){
@@ -70,7 +70,7 @@ public static class BossAttackData {//Boss各攻击方式的开火次数及间�
         return i switch {
             1 => new AttackDef(Random.Range(5, 10), Random.Range(.1f, .8f),sound:GetRandomBulletSound()),
             2 => new AttackDef(maxShots, interval),//协程，间隙由上层控制
-            3 => new AttackDef(maxShots, interval,true,GetRandomLaserSound()),//激光协程
+            3 => new AttackDef(maxShots, interval,GetRandomLaserSound(),true),//激光协程
             _ => new AttackDef(Random.Range(5, 10), Random.Range(.1f, .8f),sound:GetRandomBulletSound())//默认子弹音效
         };
     }

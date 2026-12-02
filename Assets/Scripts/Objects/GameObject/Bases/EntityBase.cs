@@ -39,20 +39,22 @@ public abstract class EntityBase : MonoBehaviour{
     }
     //识别攻击及其类型
     protected bool TryGetDamage(Collider2D collider,out float damage,out DamageKind kind) {
-        if(collider.CompareTag("Bullet")||collider.CompareTag("Laser")){//是子弹或是激光
-            if(collider.TryGetComponent(out Bullet bullet)&&bullet.Faction != EntityFaction) {//子弹
+        Laser a=GetComponentInParent<Laser>();
+        if(collider.TryGetComponent(out Bullet bullet)){//是子弹或是激光
+            if(bullet.Faction != EntityFaction) {//敌方子弹
                 kind=DamageKind.Instant;
                 damage=bullet.Damage;
                 return true;
-            }else{ //激光
-                Laser laser=collider.GetComponentInParent<Laser>();
-                if (laser != null && laser.Faction != EntityFaction) {//!
-                    kind=DamageKind.Continuous;
-                    damage=laser.Damage;
-                    return true;
-                }
+            }
+        }else if(collider.GetComponentInParent<Laser>()!=null){ //是激光
+            Laser laser=collider.GetComponentInParent<Laser>();
+            if (laser != null && laser.Faction != EntityFaction) {//是敌方激光
+                kind=DamageKind.Continuous;
+                damage=laser.Damage;
+                return true;
             }
         }
+        
         damage=0;
         kind=DamageKind.None;
         return false;

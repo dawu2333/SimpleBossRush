@@ -1,4 +1,5 @@
-public static class BaseInfo{//每局游戏的变量
+//每局游戏的变量
+public static class BaseInfo{
     public static int level = 1;
     public static Difficulty difficulty = Difficulty.Normal;
     public static int playerHP = 10;

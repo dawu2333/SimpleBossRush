@@ -5,8 +5,8 @@ TagManager:
   serializedVersion: 2
   tags:
   - Laser
-  - Boss
   - Bullet
+  - Boss
   layers:
   - Default
   - TransparentFX

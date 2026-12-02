@@ -14,4 +14,20 @@ public static class PlayerPrefsControl{
     //通关BossRush
     public static bool IsPassBS() {return PlayerPrefs.GetInt("IsPassBS")==1;}
     public static void IsPassBS(bool isPass) {PlayerPrefs.SetInt("IsPassBS",isPass?1:0);}
+
+
+    //音量获取
+    public static bool GetMixerVolume(string mixerName,out float volume) {
+        if (PlayerPrefs.HasKey(mixerName)) {
+            volume=PlayerPrefs.GetFloat(mixerName);
+            return true;
+        }
+        volume=1f;
+        return false;
+    } 
+    //音量修改
+    public static void SetMixerVolume(string mixerName,float volume) {
+        PlayerPrefs.SetFloat(mixerName,volume);
+    } 
+
 }
